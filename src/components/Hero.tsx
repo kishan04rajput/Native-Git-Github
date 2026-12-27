@@ -60,6 +60,8 @@ type HeroProps = {
 export function Hero({ isPaused, onFocusChange, onPromptLayout }: HeroProps) {
   const [session, submit] = useReducer(submitToDemo, null, createOpeningSession);
   const inputRef = useRef<TextInputInstance>(null);
+  const terminalTopRef = useRef(0);
+  const promptBottomOffsetRef = useRef(TOUCH_SIZE + 2 * SPACE.medium);
   const { height } = useWindowDimensions();
   const { input, isTyping, changeInput, insertWord, typeCommandsLater, stopTyping } =
     useTypist(submit);
@@ -106,40 +108,49 @@ export function Hero({ isPaused, onFocusChange, onPromptLayout }: HeroProps) {
       />
       <View
         style={styles.terminal}
-        onLayout={({ nativeEvent }) =>
-          onPromptLayout(nativeEvent.layout.y + TOUCH_SIZE + 2 * SPACE.medium)
-        }
+        onLayout={({ nativeEvent }) => {
+          terminalTopRef.current = nativeEvent.layout.y;
+          onPromptLayout(terminalTopRef.current + promptBottomOffsetRef.current);
+        }}
       >
-        <View style={styles.line}>
-          <AppText variant="mono" accessible={false} style={styles.sign}>
-            $
-          </AppText>
-          <CommandField
-            fieldRef={inputRef}
-            value={input}
-            {...caretProps}
-            onFocus={() => {
-              stopTyping();
-              onFocusChange(true);
-            }}
-            onBlur={() => onFocusChange(false)}
-            onSubmitEditing={() => run(input)}
-            submitBehavior="submit"
-            returnKeyType="go"
-            accessibilityLabel="Type a Git command"
-            placeholder={isTyping ? "" : "Type a Git command"}
-            style={styles.field}
-          />
-          <Button title="Run" kind="primary" onPress={() => run(input)} />
-        </View>
-        <AppText
-          variant="mono"
-          numberOfLines={1}
-          accessibilityLiveRegion="polite"
-          style={[styles.output, lastLine?.tone === "error" && styles.error]}
+        <View
+          onLayout={({ nativeEvent }) => {
+            promptBottomOffsetRef.current =
+              nativeEvent.layout.y + nativeEvent.layout.height + SPACE.large;
+            onPromptLayout(terminalTopRef.current + promptBottomOffsetRef.current);
+          }}
         >
-          {lastLine?.text ?? " "}
-        </AppText>
+          <View style={styles.line}>
+            <AppText variant="mono" accessible={false} style={styles.sign}>
+              $
+            </AppText>
+            <CommandField
+              fieldRef={inputRef}
+              value={input}
+              {...caretProps}
+              onFocus={() => {
+                stopTyping();
+                onFocusChange(true);
+              }}
+              onBlur={() => onFocusChange(false)}
+              onSubmitEditing={() => run(input)}
+              submitBehavior="submit"
+              returnKeyType="go"
+              accessibilityLabel="Type a Git command"
+              placeholder={isTyping ? "" : "Type a Git command"}
+              style={styles.field}
+            />
+            <Button title="Run" kind="primary" onPress={() => run(input)} />
+          </View>
+          <AppText
+            variant="mono"
+            numberOfLines={1}
+            accessibilityLiveRegion="polite"
+            style={[styles.output, lastLine?.tone === "error" && styles.error]}
+          >
+            {lastLine?.text ?? " "}
+          </AppText>
+        </View>
         <View style={styles.chips}>
           {suggestCommands(repository).map((command) => (
             <Pressable
