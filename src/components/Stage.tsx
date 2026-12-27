@@ -72,13 +72,6 @@ export function Stage({ repository, previewedRepository, goal, onSelectCommit }:
 
   const renderPane = (pane: Pane, choices: Pane[], onChoose: (key: Pane["key"]) => void) => (
     <View key={pane.key} style={styles.pane}>
-      <Timeline
-        view={pane.view}
-        name={pane.name}
-        onSelectCommit={pane.key === "goal" ? undefined : onSelectCommit}
-        style={styles.timeline}
-      />
-      {pane.key === "local" && <ChangesTray repository={repository} />}
       {upperPanes.length > 0 && (
         <View style={styles.heading} pointerEvents="box-none">
           <View style={styles.choices} pointerEvents={choices.length > 1 ? "auto" : "none"}>
@@ -94,6 +87,13 @@ export function Stage({ repository, previewedRepository, goal, onSelectCommit }:
           <PullRequests pullRequests={pane.pullRequests} hidesTitles={choices.length > 1} />
         </View>
       )}
+      <Timeline
+        view={pane.view}
+        name={pane.name}
+        onSelectCommit={pane.key === "goal" ? undefined : onSelectCommit}
+        style={styles.timeline}
+      />
+      {pane.key === "local" && <ChangesTray repository={repository} />}
     </View>
   );
 
@@ -244,10 +244,9 @@ const styles = StyleSheet.create({
   pane: { flex: 1 },
   timeline: { flex: 1 },
   heading: {
-    position: "absolute",
-    top: 0,
-    left: SPACE.large,
-    right: SPACE.medium,
+    paddingLeft: SPACE.large,
+    paddingRight: SPACE.medium,
+    paddingBottom: 4,
     flexDirection: "row",
     justifyContent: "space-between",
     gap: SPACE.medium,
